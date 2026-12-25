@@ -54,6 +54,24 @@ def test_valid_blank(Model, pst, tz_opt):
 
 
 @pytest.mark.django_db
+@pytest.mark.parametrize("tz_null", ["", None])
+def test_null_field_stores_sql_null_and_supports_isnull_lookup(Model, pst, tz_null):
+    empty = Model.objects.create(tz=pst, tz_null=tz_null)
+    filled = Model.objects.create(tz=pst, tz_null=pst)
+
+    assert Model.objects.get(pk=empty.pk).tz_null is None
+    assert list(Model.objects.filter(tz_null__isnull=True).values_list("pk", flat=True)) == [empty.pk]
+    assert list(Model.objects.filter(tz_null__isnull=False).values_list("pk", flat=True)) == [filled.pk]
+
+
+@pytest.mark.django_db
+def test_non_null_blank_field_still_stores_empty_string(Model, pst):
+    empty = Model.objects.create(tz=pst, tz_opt="")
+    assert list(Model.objects.filter(tz_opt="").values_list("pk", flat=True)) == [empty.pk]
+    assert list(Model.objects.filter(tz_opt__isnull=True)) == []
+
+
+@pytest.mark.django_db
 @pytest.mark.parametrize("filter_tz", [lazy_fixture("pst"), lazy_fixture("pst_tz")])
 def test_string_value_lookup(Model, pst, filter_tz):
     Model.objects.create(tz=pst)

@@ -149,7 +149,7 @@ class TimeZoneField(models.Field):
     def _get_python_and_db_repr(self, value):
         "Returns a tuple of (python representation, db representation)"
         if value is None or value == "":
-            return (None, "")
+            return (None, None if self.null else "")
         if self.tz_backend.is_tzobj(value):
             return (value, str(value))
         try:

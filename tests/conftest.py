@@ -23,6 +23,7 @@ class _Model(models.Model):
     tz = TimeZoneField()
     tz_opt = TimeZoneField()
     tz_opt_default = TimeZoneField()
+    tz_null = TimeZoneField(null=True, blank=True)
 
 
 class _ModelChoice(models.Model):
@@ -41,6 +42,7 @@ def Model(use_pytz):
         tz = TimeZoneField(use_pytz=use_pytz)
         tz_opt = TimeZoneField(blank=True, use_pytz=use_pytz)
         tz_opt_default = TimeZoneField(blank=True, default="America/Los_Angeles", use_pytz=use_pytz)
+        tz_null = TimeZoneField(null=True, blank=True, use_pytz=use_pytz)
 
     yield _Model
 
